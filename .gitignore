@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.vite/
+*.tsbuildinfo
+apps/relay/public/agentmarks/
+
+# Local secrets & environment
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.crt
+*.p12
+secrets.json
+
+# Cloudflare / Wrangler local state
+.wrangler/
+.cloudflare/
+.mf/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Remotion caches
+apps/video/.remotion/
+apps/video/node_modules/
+
+# Keep rendered product MP4s in apps/web/public/media/ and apps/video/out/
+# (no ignore rule for *.mp4 so deliverables are versioned)

@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-linen: #efece4;
+  --color-linen-hover: #e6e1d6;
+  --color-ink: #171614;
+  --color-ink-secondary: #5e5a52;
+  --color-ink-subtle: #8c877d;
+  --color-ribbon: #d94e28;
+  --color-sage: #1f7a4d;
+  --color-amber: #b86b11;
+  --color-crimson: #c0352b;
+
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --shadow-card: 0 1px 2px rgba(23, 22, 20, 0.045), 0 0 0 1px rgba(23, 22, 20, 0.09);
+  --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  :where(button, a, input, summary):focus-visible {
+    outline: 2px solid var(--color-ribbon);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+/* Native <details> smooth disclosure */
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.disclosure:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure::details-content {
+    transition:
+      block-size 140ms var(--ease-tactile),
+      content-visibility 140ms allow-discrete,
+      display 140ms allow-discrete;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

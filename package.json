@@ -1,0 +1,25 @@
+{
+  "name": "agentmarks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "bun test packages/protocol apps/relay/test apps/extension/test",
+    "typecheck": "bun run --cwd packages/protocol typecheck && bun run --cwd apps/relay typecheck && bun run --cwd apps/extension typecheck && bun run --cwd apps/web typecheck && bun run --cwd apps/video typecheck",
+    "build:extension": "bun run --cwd apps/extension build",
+    "build:web": "bun run --cwd apps/web build",
+    "build:relay": "bun run --cwd apps/relay build",
+    "build": "bun run build:web && bun run build:extension && bun run build:relay",
+    "verify:e2e": "bun run apps/relay/test/e2e-verify.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "typescript": "^5.8.2"
+  }
+}

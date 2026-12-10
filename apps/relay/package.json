@@ -1,0 +1,28 @@
+{
+  "name": "@agentmarks/relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy:dry-run": "cf deploy --dry-run",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test test",
+    "verify:e2e": "bun run test/e2e-verify.ts"
+  },
+  "dependencies": {
+    "@agentmarks/protocol": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "hono": "^5.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
+    "@cloudflare/workers-types": "^4.20250408.0",
+    "@types/bun": "^1.2.10",
+    "cf": "^1.0.0-rc.6",
+    "typescript": "^5.8.2",
+    "vite": "^8.3.0"
+  }
+}
