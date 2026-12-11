@@ -1,5 +1,5 @@
-import { AGENTMARKS_MCP_URL } from "@agentmarks/protocol";
-import { Check, Folder, FolderOpen, Info, Terminal } from "lucide-react";
+import { AGENTMARKS_CHROME_STORE_URL, AGENTMARKS_MCP_URL } from "@agentmarks/protocol";
+import { Check, ExternalLink, Folder, FolderOpen, Info, Terminal } from "lucide-react";
 import type React from "react";
 import { BrandMark } from "../components/BrandMark";
 import { CopyButton } from "../components/CopyButton";
@@ -23,15 +23,34 @@ export const InstallPage: React.FC = () => {
               Chrome Extension Setup
             </div>
             <h1 className="font-serif font-normal text-[clamp(36px,9vw,48px)] sm:text-[clamp(40px,5.2vw,64px)] leading-[1.02] tracking-[-0.025em] mt-2 mb-0 max-w-[780px] text-ink">
-              Load AgentMarks in Chrome in <span className="italic text-ribbon">60 seconds.</span>
+              Install AgentMarks in Chrome in{" "}
+              <span className="italic text-ribbon">60 seconds.</span>
             </h1>
+
+            <div className="mt-7 flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-3">
+              <a
+                href={AGENTMARKS_CHROME_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[10px] text-[15px] font-medium tracking-[-0.01em] bg-ink text-white shadow-[0_2px_8px_rgba(23,22,20,0.14)] hover:bg-[#2c2a26] active:scale-[0.98] transition-[transform,background-color] duration-150 whitespace-nowrap"
+              >
+                <span>Add to Chrome — Chrome Web Store</span>
+                <ExternalLink className="w-4 h-4 shrink-0 opacity-75" aria-hidden="true" />
+              </a>
+              <CopyButton
+                text={AGENTMARKS_MCP_URL}
+                label="Copy MCP URL"
+                copiedLabel="Copied MCP URL!"
+                className="w-full sm:w-auto"
+              />
+            </div>
 
             <div className="mt-6 max-w-[760px] bg-linen border border-ink/16 rounded-[14px] px-4 sm:px-5 py-4 flex items-start gap-3 text-[14.5px] text-ink-secondary">
               <Info className="w-[18px] h-[18px] text-ribbon shrink-0 mt-0.5" aria-hidden="true" />
               <div className="min-w-0">
-                <strong className="text-ink font-semibold">Pre-Chrome-Web-Store release:</strong>{" "}
-                While Chrome Web Store review is pending, you can load AgentMarks directly in Chrome
-                in 60 seconds using Developer Mode below.
+                <strong className="text-ink font-semibold">Prefer building from source?</strong> If
+                the Chrome Web Store listing is still propagating or you want to inspect and run
+                your own local build, follow the Developer Mode steps below.
               </div>
             </div>
           </div>

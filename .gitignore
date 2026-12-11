@@ -8,6 +8,7 @@ build/
 .vite/
 *.tsbuildinfo
 apps/relay/public/agentmarks/
+apps/extension/store-assets/
 
 # Local secrets & environment
 .env

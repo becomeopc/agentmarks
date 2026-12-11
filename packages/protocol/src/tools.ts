@@ -4,6 +4,8 @@ export const AGENTMARKS_PUBLIC_BASE_URL = `${AGENTMARKS_PRODUCTION_ORIGIN}${AGEN
 export const AGENTMARKS_MCP_URL = `${AGENTMARKS_PUBLIC_BASE_URL}/mcp`;
 export const AGENTMARKS_WS_URL = `wss://becomeopc.com${AGENTMARKS_BASE_PATH}/ws`;
 export const AGENTMARKS_AUTHORIZE_URL = `${AGENTMARKS_PUBLIC_BASE_URL}/oauth/authorize`;
+export const AGENTMARKS_CHROME_STORE_URL =
+  "https://chromewebstore.google.com/detail/khegkgkbohpbbpcpgkbhljppmjljchjc";
 
 export const MCP_TOOL_NAMES = [
   "bookmarks_status",

@@ -1,4 +1,4 @@
-import { AGENTMARKS_MCP_URL } from "@agentmarks/protocol";
+import { AGENTMARKS_CHROME_STORE_URL, AGENTMARKS_MCP_URL } from "@agentmarks/protocol";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type React from "react";
 import { ArchitectureDiagram } from "../components/ArchitectureDiagram";
@@ -45,10 +45,13 @@ export const HomePage: React.FC = () => {
 
               <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 mt-7 w-full sm:w-auto">
                 <a
-                  href="/agentmarks/install/"
+                  href={AGENTMARKS_CHROME_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[18px] py-[11px] rounded-[10px] text-[14.5px] font-medium tracking-[-0.01em] bg-ink text-white shadow-[0_2px_8px_rgba(23,22,20,0.14)] hover:bg-[#2c2a26] active:scale-[0.98] transition-[transform,background-color] duration-150 whitespace-nowrap"
                 >
-                  Install for Chrome (Free)
+                  <span>Install for Chrome (Free)</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
                 </a>
                 <CopyButton
                   text={AGENTMARKS_MCP_URL}
@@ -294,10 +297,13 @@ export const HomePage: React.FC = () => {
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 mt-7 w-full sm:w-auto">
               <a
-                href="/agentmarks/install/"
+                href={AGENTMARKS_CHROME_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[18px] py-[11px] rounded-[10px] text-[14.5px] font-medium tracking-[-0.01em] bg-ink text-white shadow-[0_2px_8px_rgba(23,22,20,0.14)] hover:bg-[#2c2a26] active:scale-[0.98] transition-[transform,background-color] duration-150 whitespace-nowrap"
               >
-                Install for Chrome (Free)
+                <span>Install for Chrome (Free)</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
               </a>
               <a
                 href="https://github.com/becomeopc/agentmarks"

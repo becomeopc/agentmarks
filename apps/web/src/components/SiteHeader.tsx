@@ -1,3 +1,5 @@
+import { AGENTMARKS_CHROME_STORE_URL } from "@agentmarks/protocol";
+import { ExternalLink } from "lucide-react";
 import type React from "react";
 import { BrandMark } from "./BrandMark";
 
@@ -53,10 +55,13 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ currentPage }) => {
 
         <div className="flex items-center gap-3 shrink-0">
           <a
-            href="/agentmarks/install/"
-            className="inline-flex items-center justify-center gap-2 px-3 sm:px-3.5 py-2 rounded-[9px] text-[13px] sm:text-[13.5px] font-medium tracking-[-0.01em] bg-ink text-white shadow-[0_2px_8px_rgba(23,22,20,0.14)] hover:bg-[#2c2a26] active:scale-[0.98] transition-[transform,background-color] duration-150 whitespace-nowrap"
+            href={AGENTMARKS_CHROME_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-[9px] text-[13px] sm:text-[13.5px] font-medium tracking-[-0.01em] bg-ink text-white shadow-[0_2px_8px_rgba(23,22,20,0.14)] hover:bg-[#2c2a26] active:scale-[0.98] transition-[transform,background-color] duration-150 whitespace-nowrap"
           >
-            Install Extension
+            <span>Install Extension</span>
+            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
           </a>
         </div>
       </div>

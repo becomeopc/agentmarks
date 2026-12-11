@@ -2,12 +2,13 @@
 
 > Give your AI agent hands to read, search, and organize your local Chrome bookmarks — over standard Remote MCP, with zero config files, zero accounts, preview-before-apply confirmation, and one-click undo.
 
+- **Chrome Web Store:** https://chromewebstore.google.com/detail/khegkgkbohpbbpcpgkbhljppmjljchjc
 - **Landing page:** https://becomeopc.com/agentmarks
 - **Remote MCP endpoint:** `https://becomeopc.com/agentmarks/mcp`
 - **OAuth 2.1 authorize page:** `https://becomeopc.com/agentmarks/oauth/authorize`
 - **Extension WebSocket relay:** `wss://becomeopc.com/agentmarks/ws`
 - **Privacy commitment:** https://becomeopc.com/agentmarks/privacy
-- **Install guide (pre-Chrome Web Store):** https://becomeopc.com/agentmarks/install
+- **Install & local build guide:** https://becomeopc.com/agentmarks/install
 
 ---
 
@@ -53,14 +54,14 @@ Formatting and linting across the monorepo are enforced with **Biome** (`bun run
 
 ## Connect to Claude (3 Steps)
 
-1. **Load the Chrome extension** (while Chrome Web Store review is pending):
+1. **Install the Chrome extension** from the [Chrome Web Store](https://chromewebstore.google.com/detail/khegkgkbohpbbpcpgkbhljppmjljchjc) — or build from source locally:
    ```bash
    git clone https://github.com/becomeopc/agentmarks.git
    cd agentmarks
    bun install
    bun run build:extension
    ```
-   Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `apps/extension/dist`.
+   (To load a local build, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `apps/extension/dist`.)
 2. **Open the AgentMarks Side Panel** in Chrome. Wait for the green **Connected** indicator and note your **6-digit pairing code** (valid for 5 minutes, single-use).
 3. **Add a Custom Connector in Claude** with URL:
    ```
@@ -148,10 +149,10 @@ cd apps/relay && cf deploy
 
 ## Known Limitations & Roadmap
 
-- **Chrome Web Store review pending:** Until published on the Chrome Web Store, install via Developer Mode (`Load unpacked` → `apps/extension/dist`).
+- **Chrome Web Store review in progress:** Submitted as `khegkgkbohpbbpcpgkbhljppmjljchjc`; until Google completes review, you can install locally via Developer Mode (`Load unpacked` → `apps/extension/dist`).
 - **Browser must be open:** Because bookmarks live locally in Chrome and are never cached in the cloud, Chrome must be open with AgentMarks enabled when your AI agent calls bookmark tools.
 - **Claude first:** MVP prioritizes Claude Custom Connectors (and MCP clients supporting OAuth 2.1 + DCR + Streamable HTTP such as Cursor/Codex). ChatGPT custom MCP write policies remain under observation.
-- **Planned next steps:** Chrome Web Store & Edge Add-ons listing, multi-profile management, optional local-only direct MCP bridge for offline use, and dead-link hygiene checks.
+- **Planned next steps:** Edge Add-ons listing, multi-profile management, optional local-only direct MCP bridge for offline use, and dead-link hygiene checks.
 
 ---
 
