@@ -17,7 +17,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="AgentMarksVertical"
         component={AgentMarksVertical}
-        durationInFrames={900}
+        durationInFrames={1020}
         fps={30}
         width={1080}
         height={1920}

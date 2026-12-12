@@ -2,9 +2,8 @@ import { ArrowLeftRight } from "lucide-react";
 import type React from "react";
 
 export const ArchitectureDiagram: React.FC = () => (
-  <div
+  <section
     className="mt-9 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr_auto_1fr] gap-4 items-stretch"
-    role="region"
     aria-label="AgentMarks pass-through architecture"
   >
     <div className="min-w-0 bg-surface border border-ink/9 rounded-2xl px-5 py-[22px] flex flex-col gap-2">
@@ -56,5 +55,5 @@ export const ArchitectureDiagram: React.FC = () => (
         and keeps snapshots for 1-click undo.
       </p>
     </div>
-  </div>
+  </section>
 );

@@ -39,9 +39,10 @@ Thumbs.db
 npm-debug.log*
 pnpm-debug.log*
 
-# Remotion caches
+# Remotion caches & generated audio intermediates (regenerated via `bun run --cwd apps/video audio`)
 apps/video/.remotion/
 apps/video/node_modules/
+apps/video/public/audio/*.wav
 
 # Keep rendered product MP4s in apps/web/public/media/ and apps/video/out/
 # (no ignore rule for *.mp4 so deliverables are versioned)

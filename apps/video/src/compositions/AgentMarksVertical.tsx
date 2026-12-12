@@ -1,10 +1,20 @@
 import type React from "react";
-import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import {
+  Audio,
+  Easing,
+  interpolate,
+  Sequence,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
 import { AnimatedCursor } from "../components/AnimatedCursor";
 import { BrandMark } from "../components/BrandMark";
 import { ClaudeChatSplit } from "../components/ClaudeChatSplit";
 import { ClaudeConnectorModal } from "../components/ClaudeConnectorModal";
 import { SidePanelUI } from "../components/SidePanelUI";
+import { type SubtitleCue, SubtitleDock } from "../components/SubtitleDock";
 import { ToastBanner } from "../components/ToastBanner";
 import { COLORS, FONTS, SHADOWS } from "../styles/tokens";
 
@@ -17,7 +27,6 @@ const MESSY_ITEMS = [
   { title: "Stripe API Docs", meta: "stripe.com/docs/api", dup: true },
   { title: "ref_final_v2_actual", meta: "notion.so/design-92a", dup: false },
   { title: "Figma Tokens — Copy (3)", meta: "figma.com/file/k82n", dup: false },
-  { title: "Untitled (2)", meta: "arxiv.org/abs/2501.04", dup: false },
 ];
 
 const TIDY_FOLDERS = [
@@ -27,83 +36,179 @@ const TIDY_FOLDERS = [
   { name: "Reading", count: 66, accent: "#1F7A4D", sub: "Essays, Papers, Bookmarks" },
 ];
 
+// 1020 frames @ 30fps = 34.0s
+// S1: 0-138   (0.0-4.6s)  Messy Bookmarks Hook
+// S2: 138-300 (4.6-10.0s) Step 01 · 6-digit Pairing Code in Chrome Side Panel
+// S3: 300-495 (10.0-16.5s) Step 02 · OAuth Authorize + Claude Connected
+// S4: 495-750 (16.5-25.0s) Step 03 · Claude MCP Ask + Visual Plan Diff Preview + Approve
+// S5: 750-885 (25.0-29.5s) Payoff · 4 Calm Folders + 1-Click Undo Ready
+// S6: 885-1020 (29.5-34.0s) End Card · becomeopc.com/agentmarks + Chrome Web Store
+const SUBTITLE_CUES: readonly SubtitleCue[] = [
+  {
+    from: 6,
+    to: 72,
+    zh: "浏览器里躺着 342 个乱七八糟的书签？",
+    en: "342 messy Chrome bookmarks piling up?",
+    accent: "ribbon",
+  },
+  {
+    from: 74,
+    to: 136,
+    zh: "不想手动整理——不如直接交给 Claude。",
+    en: "Stop sorting by hand — let Claude do it for you.",
+    accent: "ribbon",
+  },
+  {
+    from: 142,
+    to: 222,
+    tag: "STEP 1",
+    zh: "装上 AgentMarks 扩展，打开 Chrome 侧边栏。",
+    en: "Install AgentMarks and open the Chrome Side Panel.",
+    accent: "ribbon",
+  },
+  {
+    from: 224,
+    to: 298,
+    tag: "PAIRING",
+    zh: "自动生成 6 位一次性配对码，5 分钟自动失效。",
+    en: "A single-use 6-digit pairing code appears automatically.",
+    accent: "ribbon",
+  },
+  {
+    from: 304,
+    to: 416,
+    tag: "STEP 2",
+    zh: "在 Claude 添加连接器，输入 6 位码点允许。",
+    en: "Add the MCP connector in Claude, type the code, click Allow.",
+    accent: "ribbon",
+  },
+  {
+    from: 420,
+    to: 492,
+    tag: "CONNECTED",
+    zh: "零配置文件、不用注册账号，两分钟连上本地书签。",
+    en: "No config files. No accounts. Connected via OAuth 2.1 + PKCE.",
+    accent: "sage",
+  },
+  {
+    from: 500,
+    to: 594,
+    tag: "STEP 3",
+    zh: "直接对 Claude 说「帮我分类去重」，MCP 自动规划。",
+    en: "Ask in plain English — Claude calls Remote MCP tools automatically.",
+    accent: "ribbon",
+  },
+  {
+    from: 596,
+    to: 746,
+    tag: "SAFETY",
+    zh: "批量改动与删除必须先在扩展里确认，私人目录完全不可见。",
+    en: "Bulk edits & deletes pause for diff approval. Private folders stay hidden.",
+    accent: "amber",
+  },
+  {
+    from: 754,
+    to: 880,
+    tag: "DONE",
+    zh: "点一下同意，瞬间变成 4 个清爽目录，还自带一键撤销。",
+    en: "One click → 4 calm folders, backed by automatic 1-click Undo.",
+    accent: "sage",
+  },
+  {
+    from: 892,
+    to: 1012,
+    tag: "OPEN SOURCE",
+    zh: "给你的 AI 装上一双整理本地书签的手 · 免费开源。",
+    en: "Give your AI agent hands for your bookmarks · becomeopc.com/agentmarks",
+    accent: "ribbon",
+  },
+];
+
+// Exact frame timings for 6-digit pairing code typing (4-8-2-9-1-7)
+const DIGIT_FRAMES = [324, 335, 346, 357, 368, 379] as const;
+
 export const AgentMarksVertical: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // 900 frames @ 30fps = 30.0s
-  // S1: 0-135 (Messy Bookmarks)
-  // S2: 135-280 (6-digit Code in Side Panel)
-  // S3: 280-455 (OAuth Authorize + Claude Connected)
-  // S4: 455-690 (Claude Ask + Plan Diff Preview + Approve)
-  // S5: 690-810 (Tidy 4 Folders + Undo Toast)
-  // S6: 810-900 (Vertical End Card)
-
+  // Scene envelopes (smooth 14-frame crossfades with subtle upward glide)
   const s1Opacity =
-    interpolate(frame, [0, 16], [0, 1], clamp) * interpolate(frame, [122, 138], [1, 0], clamp);
+    interpolate(frame, [0, 14], [0, 1], clamp) * interpolate(frame, [126, 140], [1, 0], clamp);
   const s2Opacity =
-    interpolate(frame, [132, 148], [0, 1], clamp) * interpolate(frame, [268, 284], [1, 0], clamp);
+    interpolate(frame, [134, 150], [0, 1], clamp) * interpolate(frame, [288, 302], [1, 0], clamp);
   const s3Opacity =
-    interpolate(frame, [278, 294], [0, 1], clamp) * interpolate(frame, [442, 458], [1, 0], clamp);
+    interpolate(frame, [296, 312], [0, 1], clamp) * interpolate(frame, [482, 498], [1, 0], clamp);
   const s4Opacity =
-    interpolate(frame, [452, 468], [0, 1], clamp) * interpolate(frame, [676, 694], [1, 0], clamp);
+    interpolate(frame, [492, 508], [0, 1], clamp) * interpolate(frame, [738, 754], [1, 0], clamp);
   const s5Opacity =
-    interpolate(frame, [686, 704], [0, 1], clamp) * interpolate(frame, [796, 814], [1, 0], clamp);
-  const s6Opacity = interpolate(frame, [806, 828], [0, 1], clamp);
+    interpolate(frame, [748, 764], [0, 1], clamp) * interpolate(frame, [872, 888], [1, 0], clamp);
+  const s6Opacity = interpolate(frame, [882, 902], [0, 1], clamp);
 
-  const stepIndex = frame < 135 ? 1 : frame < 280 ? 2 : frame < 455 ? 3 : frame < 690 ? 4 : 5;
+  const stepIndex = frame < 138 ? 1 : frame < 300 ? 2 : frame < 495 ? 3 : frame < 750 ? 4 : 5;
 
-  // S2 expiry
-  const expiryFraction = interpolate(frame, [140, 280], [0.95, 0.8], clamp);
-  const expirySec = Math.round(interpolate(frame, [140, 280], [57, 49], clamp));
+  // S2 Side Panel breathing entrance + expiry countdown
+  const s2Spring = spring({
+    frame: Math.max(0, frame - 140),
+    fps,
+    config: { damping: 20, stiffness: 145 },
+  });
+  const expiryFraction = interpolate(frame, [145, 298], [0.96, 0.8], clamp);
+  const expirySec = Math.round(interpolate(frame, [145, 298], [58, 48], clamp));
 
-  // S3 OAuth typing & click
-  const typedDigits = Math.floor(interpolate(frame, [306, 366], [0, 6.99], clamp));
+  // S3 OAuth typing & Allow click
+  const typedDigits = DIGIT_FRAMES.filter((f) => frame >= f).length;
+  const s3Spring = spring({
+    frame: Math.max(0, frame - 300),
+    fps,
+    config: { damping: 21, stiffness: 150 },
+  });
   const s3CursorOpacity =
-    interpolate(frame, [370, 378], [0, 1], clamp) * interpolate(frame, [414, 424], [1, 0], clamp);
-  const s3CursorX = interpolate(frame, [370, 392], [780, 462], {
+    interpolate(frame, [388, 396], [0, 1], clamp) * interpolate(frame, [434, 444], [1, 0], clamp);
+  const s3CursorX = interpolate(frame, [388, 412], [790, 456], {
     ...clamp,
     easing: Easing.out(Easing.cubic),
   });
-  const s3CursorY = interpolate(frame, [370, 392], [1500, 1340], {
+  const s3CursorY = interpolate(frame, [388, 412], [1420, 1218], {
     ...clamp,
     easing: Easing.out(Easing.cubic),
   });
-  const s3ClickProgress = interpolate(frame, [393, 406], [0, 1], clamp);
+  const s3ClickProgress = interpolate(frame, [414, 428], [0, 1], clamp);
   const allowPressed =
-    frame >= 393 && frame <= 401 ? interpolate(frame, [393, 397, 401], [0, 1, 0], clamp) : 0;
-  const confirmedProgress = interpolate(frame, [404, 414], [0, 1], clamp);
+    frame >= 414 && frame <= 423 ? interpolate(frame, [414, 418, 423], [0, 1, 0], clamp) : 0;
+  const confirmedProgress = interpolate(frame, [425, 437], [0, 1], clamp);
 
   // S4 Claude ask + Plan diff + Approve click
-  const toolStep = frame < 480 ? 1 : frame < 508 ? 2 : 3;
-  const diffReveal = interpolate(frame, [526, 606], [0, 1], clamp);
+  const toolStep = frame < 515 ? 0 : frame < 548 ? 1 : frame < 580 ? 2 : 3;
+  const diffReveal = interpolate(frame, [595, 678], [0, 1], clamp);
   const s4CursorOpacity =
-    interpolate(frame, [622, 632], [0, 1], clamp) * interpolate(frame, [676, 688], [1, 0], clamp);
-  const s4CursorX = interpolate(frame, [622, 650], [790, 410], {
+    interpolate(frame, [682, 692], [0, 1], clamp) * interpolate(frame, [734, 746], [1, 0], clamp);
+  const s4CursorX = interpolate(frame, [682, 708], [790, 405], {
     ...clamp,
     easing: Easing.out(Easing.cubic),
   });
-  const s4CursorY = interpolate(frame, [622, 650], [1320, 1595], {
+  const s4CursorY = interpolate(frame, [682, 708], [1260, 1468], {
     ...clamp,
     easing: Easing.out(Easing.cubic),
   });
-  const s4ClickProgress = interpolate(frame, [652, 666], [0, 1], clamp);
+  const s4ClickProgress = interpolate(frame, [711, 725], [0, 1], clamp);
   const approvePressed =
-    frame >= 652 && frame <= 661 ? interpolate(frame, [652, 656, 661], [0, 1, 0], clamp) : 0;
+    frame >= 711 && frame <= 720 ? interpolate(frame, [711, 715, 720], [0, 1, 0], clamp) : 0;
 
   // S5 Tidy cards + Toast
-  const s5Spring = spring({
-    frame: Math.max(0, frame - 692),
-    fps,
-    config: { damping: 20, stiffness: 135 },
-  });
   const toastSpring = spring({
-    frame: Math.max(0, frame - 716),
+    frame: Math.max(0, frame - 782),
     fps,
     config: { damping: 18, stiffness: 165 },
   });
 
-  const progressRatio = interpolate(frame, [0, 810], [0, 1], clamp);
+  // S6 End Card spring
+  const s6Spring = spring({
+    frame: Math.max(0, frame - 888),
+    fps,
+    config: { damping: 20, stiffness: 135 },
+  });
+
+  const progressRatio = interpolate(frame, [0, 885], [0, 1], clamp);
 
   return (
     <div
@@ -118,6 +223,58 @@ export const AgentMarksVertical: React.FC = () => {
         overflow: "hidden",
       }}
     >
+      {/* ===================== STUDIO AUDIO LAYER ===================== */}
+      {/* Warm editorial Rhodes + lo-fi groove BGM (108 BPM, Dmaj9) */}
+      <Audio src={staticFile("audio/bgm-social-34s.wav")} volume={0.42} />
+
+      {/* Soft linen-paper scene transition whooshes */}
+      {[135, 297, 493, 749, 883].map((f) => (
+        <Sequence key={`whoosh-${f}`} from={f} durationInFrames={16}>
+          <Audio src={staticFile("audio/whoosh-soft.wav")} volume={0.34} />
+        </Sequence>
+      ))}
+
+      {/* Frame-accurate key taps on 6-digit pairing code: 4 - 8 - 2 - 9 - 1 - 7 */}
+      {DIGIT_FRAMES.map((f) => (
+        <Sequence key={`key-${f}`} from={f} durationInFrames={6}>
+          <Audio src={staticFile("audio/key-tap.wav")} volume={0.58} />
+        </Sequence>
+      ))}
+
+      {/* Mouse click on "Allow" + ascending crystalline connect chime */}
+      <Sequence from={414} durationInFrames={8}>
+        <Audio src={staticFile("audio/ui-click.wav")} volume={0.68} />
+      </Sequence>
+      <Sequence from={426} durationInFrames={30}>
+        <Audio src={staticFile("audio/chime-connect.wav")} volume={0.58} />
+      </Sequence>
+
+      {/* MCP tool call pops (list_folders -> find_duplicates -> propose_plan) + diff reveal */}
+      {[515, 548, 580, 602].map((f) => (
+        <Sequence key={`pop-${f}`} from={f} durationInFrames={8}>
+          <Audio src={staticFile("audio/tool-pop.wav")} volume={0.46} />
+        </Sequence>
+      ))}
+
+      {/* Mouse click on "Approve & Apply" */}
+      <Sequence from={711} durationInFrames={8}>
+        <Audio src={staticFile("audio/ui-click.wav")} volume={0.72} />
+      </Sequence>
+
+      {/* Lush Dmaj9 payoff chime when bookmarks snap into 4 tidy folders + Undo toast pop */}
+      <Sequence from={754} durationInFrames={42}>
+        <Audio src={staticFile("audio/chime-tidy.wav")} volume={0.62} />
+      </Sequence>
+      <Sequence from={782} durationInFrames={8}>
+        <Audio src={staticFile("audio/tool-pop.wav")} volume={0.44} />
+      </Sequence>
+
+      {/* Subtle glass shimmer on final brand lockup */}
+      <Sequence from={894} durationInFrames={32}>
+        <Audio src={staticFile("audio/end-resolve.wav")} volume={0.45} />
+      </Sequence>
+
+      {/* ===================== VISUAL STAGE LAYER ===================== */}
       {/* Architectural inner border */}
       <div
         style={{
@@ -130,17 +287,17 @@ export const AgentMarksVertical: React.FC = () => {
       />
 
       {/* Persistent Minimal Header (Scenes 1-5) */}
-      {frame < 814 && (
+      {frame < 888 && (
         <div
           style={{
             position: "absolute",
-            top: 68,
-            left: 72,
-            right: 72,
+            top: 66,
+            left: 68,
+            right: 68,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            opacity: interpolate(frame, [796, 814], [1, 0], clamp),
+            opacity: interpolate(frame, [872, 888], [1, 0], clamp),
             zIndex: 30,
           }}
         >
@@ -173,16 +330,16 @@ export const AgentMarksVertical: React.FC = () => {
         </div>
       )}
 
-      {/* SCENE 1: Messy Bookmarks */}
+      {/* SCENE 1: Messy Bookmarks Hook */}
       {s1Opacity > 0.01 && (
         <div
           style={{
             position: "absolute",
             inset: 0,
-            padding: "190px 72px 140px",
+            padding: "168px 68px 340px",
             display: "flex",
             flexDirection: "column",
-            gap: 48,
+            gap: 38,
             opacity: s1Opacity,
           }}
         >
@@ -199,7 +356,7 @@ export const AgentMarksVertical: React.FC = () => {
                 backgroundColor: COLORS.ribbonWash,
                 padding: "7px 16px",
                 borderRadius: 999,
-                marginBottom: 22,
+                marginBottom: 18,
               }}
             >
               Chrome Bookmarks
@@ -207,7 +364,7 @@ export const AgentMarksVertical: React.FC = () => {
             <div
               style={{
                 fontFamily: FONTS.serif,
-                fontSize: 88,
+                fontSize: 84,
                 lineHeight: 1.02,
                 letterSpacing: "-0.025em",
               }}
@@ -231,7 +388,7 @@ export const AgentMarksVertical: React.FC = () => {
           >
             <div
               style={{
-                padding: "20px 26px",
+                padding: "18px 26px",
                 backgroundColor: COLORS.linen,
                 borderBottom: `1px solid ${COLORS.border}`,
                 display: "flex",
@@ -261,49 +418,58 @@ export const AgentMarksVertical: React.FC = () => {
                 18 duplicates · 333 unsorted
               </span>
             </div>
-            <div style={{ padding: "12px 0", flex: 1 }}>
-              {MESSY_ITEMS.map((item, i) => (
-                <div
-                  key={`${item.title}-${i}`}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "22px 28px",
-                    borderBottom:
-                      i < MESSY_ITEMS.length - 1 ? `1px solid ${COLORS.border}` : "none",
-                    backgroundColor: item.dup ? "rgba(192, 53, 43, 0.035)" : "transparent",
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: 24, fontWeight: 600 }}>{item.title}</div>
-                    <div
-                      style={{
-                        fontFamily: FONTS.mono,
-                        fontSize: 17,
-                        color: COLORS.inkSubtle,
-                        marginTop: 4,
-                      }}
-                    >
-                      {item.meta}
+            <div style={{ padding: "8px 0", flex: 1 }}>
+              {MESSY_ITEMS.map((item, i) => {
+                const rowSpring = spring({
+                  frame: Math.max(0, frame - (8 + i * 5)),
+                  fps,
+                  config: { damping: 22, stiffness: 180 },
+                });
+                return (
+                  <div
+                    key={`${item.title}-${i}`}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: "20px 28px",
+                      borderBottom:
+                        i < MESSY_ITEMS.length - 1 ? `1px solid ${COLORS.border}` : "none",
+                      backgroundColor: item.dup ? "rgba(192, 53, 43, 0.035)" : "transparent",
+                      opacity: rowSpring,
+                      transform: `translateY(${(1 - rowSpring) * 14}px)`,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontSize: 23, fontWeight: 600 }}>{item.title}</div>
+                      <div
+                        style={{
+                          fontFamily: FONTS.mono,
+                          fontSize: 16,
+                          color: COLORS.inkSubtle,
+                          marginTop: 4,
+                        }}
+                      >
+                        {item.meta}
+                      </div>
                     </div>
+                    {item.dup && (
+                      <span
+                        style={{
+                          fontSize: 15,
+                          fontWeight: 600,
+                          color: COLORS.crimson,
+                          backgroundColor: COLORS.crimsonWash,
+                          padding: "6px 14px",
+                          borderRadius: 999,
+                        }}
+                      >
+                        Duplicate
+                      </span>
+                    )}
                   </div>
-                  {item.dup && (
-                    <span
-                      style={{
-                        fontSize: 16,
-                        fontWeight: 600,
-                        color: COLORS.crimson,
-                        backgroundColor: COLORS.crimsonWash,
-                        padding: "6px 14px",
-                        borderRadius: 999,
-                      }}
-                    >
-                      Duplicate
-                    </span>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -315,10 +481,10 @@ export const AgentMarksVertical: React.FC = () => {
           style={{
             position: "absolute",
             inset: 0,
-            padding: "190px 72px 140px",
+            padding: "168px 68px 340px",
             display: "flex",
             flexDirection: "column",
-            gap: 44,
+            gap: 36,
             opacity: s2Opacity,
           }}
         >
@@ -335,7 +501,7 @@ export const AgentMarksVertical: React.FC = () => {
                 backgroundColor: COLORS.ribbonWash,
                 padding: "7px 16px",
                 borderRadius: 999,
-                marginBottom: 20,
+                marginBottom: 18,
               }}
             >
               Step 01 · Install Extension
@@ -343,7 +509,7 @@ export const AgentMarksVertical: React.FC = () => {
             <div
               style={{
                 fontFamily: FONTS.serif,
-                fontSize: 84,
+                fontSize: 80,
                 lineHeight: 1.04,
                 letterSpacing: "-0.025em",
               }}
@@ -363,8 +529,8 @@ export const AgentMarksVertical: React.FC = () => {
             <div
               style={{
                 width: 680,
-                height: 760,
-                transform: "scale(1.32)",
+                height: 720,
+                transform: `scale(${interpolate(s2Spring, [0, 1], [1.14, 1.24])}) translateY(${(1 - s2Spring) * 24}px)`,
                 transformOrigin: "center center",
                 boxShadow: SHADOWS.window,
                 borderRadius: 18,
@@ -388,10 +554,10 @@ export const AgentMarksVertical: React.FC = () => {
           style={{
             position: "absolute",
             inset: 0,
-            padding: "190px 72px 140px",
+            padding: "168px 68px 340px",
             display: "flex",
             flexDirection: "column",
-            gap: 44,
+            gap: 36,
             opacity: s3Opacity,
           }}
         >
@@ -404,19 +570,19 @@ export const AgentMarksVertical: React.FC = () => {
                 fontWeight: 600,
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
-                color: COLORS.ribbon,
-                backgroundColor: COLORS.ribbonWash,
+                color: confirmedProgress > 0.5 ? COLORS.sage : COLORS.ribbon,
+                backgroundColor: confirmedProgress > 0.5 ? COLORS.sageWash : COLORS.ribbonWash,
                 padding: "7px 16px",
                 borderRadius: 999,
-                marginBottom: 20,
+                marginBottom: 18,
               }}
             >
-              Step 02 · Connect Claude
+              {confirmedProgress > 0.5 ? "OAuth 2.1 · Paired" : "Step 02 · Connect Claude"}
             </div>
             <div
               style={{
                 fontFamily: FONTS.serif,
-                fontSize: 82,
+                fontSize: 80,
                 lineHeight: 1.04,
                 letterSpacing: "-0.025em",
               }}
@@ -444,7 +610,12 @@ export const AgentMarksVertical: React.FC = () => {
               justifyContent: "center",
             }}
           >
-            <div style={{ transform: "scale(1.34)", transformOrigin: "center center" }}>
+            <div
+              style={{
+                transform: `scale(${interpolate(s3Spring, [0, 1], [1.2, 1.32])}) translateY(${(1 - s3Spring) * 20}px)`,
+                transformOrigin: "center center",
+              }}
+            >
               <ClaudeConnectorModal
                 typedDigits={typedDigits}
                 allowPressed={allowPressed}
@@ -472,10 +643,10 @@ export const AgentMarksVertical: React.FC = () => {
           style={{
             position: "absolute",
             inset: 0,
-            padding: "178px 72px 128px",
+            padding: "160px 68px 330px",
             display: "flex",
             flexDirection: "column",
-            gap: 28,
+            gap: 22,
             opacity: s4Opacity,
           }}
         >
@@ -492,7 +663,7 @@ export const AgentMarksVertical: React.FC = () => {
                 backgroundColor: COLORS.ribbonWash,
                 padding: "7px 16px",
                 borderRadius: 999,
-                marginBottom: 16,
+                marginBottom: 14,
               }}
             >
               Step 03 · Preview &amp; Approve
@@ -500,18 +671,18 @@ export const AgentMarksVertical: React.FC = () => {
             <div
               style={{
                 fontFamily: FONTS.serif,
-                fontSize: 76,
+                fontSize: 72,
                 lineHeight: 1.04,
                 letterSpacing: "-0.025em",
               }}
             >
               Claude proposes.{" "}
-              <span style={{ fontStyle: "italic", color: COLORS.ribbon }}>You approve.</span>
+              <span style={{ fontStyle: "italic", color: COLORS.ribbon }}>You decide.</span>
             </div>
           </div>
 
           {/* Stacked Claude prompt card */}
-          <div style={{ height: 390 }}>
+          <div style={{ height: 340 }}>
             <ClaudeChatSplit toolStep={toolStep} compact />
           </div>
 
@@ -551,10 +722,10 @@ export const AgentMarksVertical: React.FC = () => {
           style={{
             position: "absolute",
             inset: 0,
-            padding: "190px 72px 150px",
+            padding: "168px 68px 340px",
             display: "flex",
             flexDirection: "column",
-            gap: 40,
+            gap: 32,
             opacity: s5Opacity,
           }}
         >
@@ -571,7 +742,7 @@ export const AgentMarksVertical: React.FC = () => {
                 backgroundColor: COLORS.sageWash,
                 padding: "7px 16px",
                 borderRadius: 999,
-                marginBottom: 20,
+                marginBottom: 18,
               }}
             >
               Applied Cleanly
@@ -579,7 +750,7 @@ export const AgentMarksVertical: React.FC = () => {
             <div
               style={{
                 fontFamily: FONTS.serif,
-                fontSize: 84,
+                fontSize: 80,
                 lineHeight: 1.04,
                 letterSpacing: "-0.025em",
               }}
@@ -593,63 +764,71 @@ export const AgentMarksVertical: React.FC = () => {
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: 20,
-              transform: `translateY(${(1 - s5Spring) * 24}px)`,
+              gap: 18,
             }}
           >
-            {TIDY_FOLDERS.map((folder) => (
-              <div
-                key={folder.name}
-                style={{
-                  backgroundColor: COLORS.surface,
-                  border: `1px solid ${COLORS.border}`,
-                  borderRadius: 22,
-                  padding: "28px 32px",
-                  boxShadow: SHADOWS.card,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-                  <span
-                    style={{
-                      width: 22,
-                      height: 18,
-                      borderRadius: 5,
-                      backgroundColor: folder.accent,
-                      flexShrink: 0,
-                    }}
-                  />
-                  <div>
-                    <div style={{ fontSize: 30, fontWeight: 600 }}>{folder.name}</div>
-                    <div
-                      style={{
-                        fontSize: 20,
-                        color: COLORS.inkSecondary,
-                        marginTop: 4,
-                      }}
-                    >
-                      {folder.sub}
-                    </div>
-                  </div>
-                </div>
-                <span
+            {TIDY_FOLDERS.map((folder, idx) => {
+              const cardSpring = spring({
+                frame: Math.max(0, frame - (752 + idx * 5)),
+                fps,
+                config: { damping: 18, stiffness: 160 },
+              });
+              return (
+                <div
+                  key={folder.name}
                   style={{
-                    fontFamily: FONTS.mono,
-                    fontSize: 22,
-                    fontWeight: 600,
-                    color: COLORS.ink,
-                    backgroundColor: COLORS.canvas,
+                    backgroundColor: COLORS.surface,
                     border: `1px solid ${COLORS.border}`,
-                    padding: "8px 18px",
-                    borderRadius: 999,
+                    borderRadius: 22,
+                    padding: "24px 30px",
+                    boxShadow: SHADOWS.card,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    opacity: cardSpring,
+                    transform: `translateY(${(1 - cardSpring) * 22}px) scale(${interpolate(cardSpring, [0, 1], [0.97, 1])})`,
                   }}
                 >
-                  {folder.count}
-                </span>
-              </div>
-            ))}
+                  <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+                    <span
+                      style={{
+                        width: 22,
+                        height: 18,
+                        borderRadius: 5,
+                        backgroundColor: folder.accent,
+                        flexShrink: 0,
+                      }}
+                    />
+                    <div>
+                      <div style={{ fontSize: 28, fontWeight: 600 }}>{folder.name}</div>
+                      <div
+                        style={{
+                          fontSize: 19,
+                          color: COLORS.inkSecondary,
+                          marginTop: 4,
+                        }}
+                      >
+                        {folder.sub}
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    style={{
+                      fontFamily: FONTS.mono,
+                      fontSize: 21,
+                      fontWeight: 600,
+                      color: COLORS.ink,
+                      backgroundColor: COLORS.canvas,
+                      border: `1px solid ${COLORS.border}`,
+                      padding: "8px 18px",
+                      borderRadius: 999,
+                    }}
+                  >
+                    {folder.count}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           <div
@@ -670,32 +849,6 @@ export const AgentMarksVertical: React.FC = () => {
         </div>
       )}
 
-      {/* Bottom Progress Rail (Scenes 1-5) */}
-      {frame < 814 && (
-        <div
-          style={{
-            position: "absolute",
-            left: 72,
-            right: 72,
-            bottom: 72,
-            height: 5,
-            borderRadius: 999,
-            backgroundColor: COLORS.linen,
-            overflow: "hidden",
-            opacity: interpolate(frame, [796, 814], [1, 0], clamp),
-          }}
-        >
-          <div
-            style={{
-              width: `${progressRatio * 100}%`,
-              height: "100%",
-              backgroundColor: COLORS.ribbon,
-              borderRadius: 999,
-            }}
-          />
-        </div>
-      )}
-
       {/* SCENE 6: Vertical End Card */}
       {s6Opacity > 0.01 && (
         <div
@@ -705,14 +858,15 @@ export const AgentMarksVertical: React.FC = () => {
             width: "100%",
             height: "100%",
             backgroundColor: COLORS.canvas,
-            padding: "0 86px",
+            padding: "0 80px 200px",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             textAlign: "center",
-            gap: 36,
+            gap: 32,
             opacity: s6Opacity,
+            transform: `translateY(${(1 - s6Spring) * 20}px)`,
             zIndex: 60,
           }}
         >
@@ -732,7 +886,7 @@ export const AgentMarksVertical: React.FC = () => {
           <div
             style={{
               fontFamily: FONTS.serif,
-              fontSize: 96,
+              fontSize: 92,
               lineHeight: 1.02,
               letterSpacing: "-0.025em",
             }}
@@ -751,7 +905,8 @@ export const AgentMarksVertical: React.FC = () => {
               fontFamily: FONTS.mono,
               fontSize: 28,
               fontWeight: 500,
-              marginTop: 12,
+              marginTop: 8,
+              boxShadow: "0 12px 28px rgba(23, 22, 20, 0.16)",
             }}
           >
             becomeopc.com/agentmarks
@@ -759,13 +914,68 @@ export const AgentMarksVertical: React.FC = () => {
 
           <div
             style={{
-              fontSize: 22,
-              color: COLORS.inkSubtle,
-              marginTop: 10,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 12,
+              fontFamily: FONTS.mono,
+              fontSize: 19,
+              color: COLORS.inkSecondary,
+              backgroundColor: COLORS.surface,
+              border: `1px solid ${COLORS.border}`,
+              padding: "10px 22px",
+              borderRadius: 999,
             }}
           >
-            A BecomeOPC product · Remote MCP for Chrome
+            <span
+              style={{
+                width: 9,
+                height: 9,
+                borderRadius: "50%",
+                backgroundColor: COLORS.sage,
+              }}
+            />
+            Chrome Extension · Remote MCP · Free &amp; Open Source
           </div>
+
+          <div
+            style={{
+              fontSize: 20,
+              color: COLORS.inkSubtle,
+              marginTop: 2,
+            }}
+          >
+            A BecomeOPC product
+          </div>
+        </div>
+      )}
+
+      {/* Persistent Bilingual Editorial Subtitle Dock (Social Safe Zone) */}
+      <SubtitleDock cues={SUBTITLE_CUES} bottom={124} />
+
+      {/* Bottom Progress Rail (Scenes 1-5) */}
+      {frame < 888 && (
+        <div
+          style={{
+            position: "absolute",
+            left: 68,
+            right: 68,
+            bottom: 72,
+            height: 5,
+            borderRadius: 999,
+            backgroundColor: COLORS.linen,
+            overflow: "hidden",
+            opacity: interpolate(frame, [872, 888], [1, 0], clamp),
+            zIndex: 70,
+          }}
+        >
+          <div
+            style={{
+              width: `${progressRatio * 100}%`,
+              height: "100%",
+              backgroundColor: COLORS.ribbon,
+              borderRadius: 999,
+            }}
+          />
         </div>
       )}
     </div>

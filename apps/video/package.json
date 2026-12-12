@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio src/index.ts",
+    "audio": "python3 scripts/generate-audio.py",
     "render:hero": "remotion render src/index.ts AgentMarksHero out/agentmarks-demo-16x9.mp4 --codec=h264 --crf=23 --pixel-format=yuv420p",
-    "render:vertical": "remotion render src/index.ts AgentMarksVertical out/agentmarks-promo-9x16.mp4 --codec=h264 --crf=23 --pixel-format=yuv420p",
-    "render:all": "bun run render:hero && bun run render:vertical",
+    "render:vertical": "remotion render src/index.ts AgentMarksVertical out/agentmarks-promo-9x16.mp4 --codec=h264 --crf=22 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k",
+    "render:all": "bun run audio && bun run render:hero && bun run render:vertical",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,8 +20,8 @@
     "remotion": "^4.0.286"
   },
   "devDependencies": {
-    "@types/react": "^18.3.18",
-    "@types/react-dom": "^18.3.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "typescript": "^5.8.2"
   }
 }
