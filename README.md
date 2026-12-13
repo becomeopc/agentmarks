@@ -8,7 +8,7 @@
 - **OAuth 2.1 authorize page:** `https://becomeopc.com/agentmarks/oauth/authorize`
 - **Extension WebSocket relay:** `wss://becomeopc.com/agentmarks/ws`
 - **Privacy commitment:** https://becomeopc.com/agentmarks/privacy
-- **Install & local build guide:** https://becomeopc.com/agentmarks/install
+- **Install guide:** https://becomeopc.com/agentmarks/install
 
 ---
 
@@ -18,7 +18,7 @@ Bookmarks are personal infrastructure that almost nobody maintains by hand. AI a
 
 AgentMarks bridges that gap cleanly:
 
-1. **Install the Chrome extension** — Open the Side Panel to see a fresh, single-use **6-digit pairing code** (5-minute TTL).
+1. **Install from the Chrome Web Store** — Click **Add to Chrome** on the [Chrome Web Store](https://chromewebstore.google.com/detail/khegkgkbohpbbpcpgkbhljppmjljchjc), then open the Side Panel to see a fresh, single-use **6-digit pairing code** (5-minute TTL).
 2. **Add the Custom Connector in Claude** — Paste `https://becomeopc.com/agentmarks/mcp`, enter the 6-digit code on the OAuth 2.1 + PKCE screen, and click **Allow**.
 3. **Ask in plain English** — *"Find my duplicate bookmarks"* or *"Group my unsorted links into clean folders."* Bulk moves and deletions always pause in Chrome for your diff preview and approval.
 
@@ -45,7 +45,7 @@ flowchart LR
 | [`packages/protocol`](./packages/protocol) | Shared MCP tool schemas, WebSocket RPC contract, security rules | TypeScript, **Zod v4** |
 | [`apps/relay`](./apps/relay) | Remote MCP server, OAuth 2.1 + PKCE + DCR, WSS bridge, static site mount | **Cloudflare Workers**, **Durable Objects (SQLite)**, **Hono**, **`@modelcontextprotocol/sdk`** |
 | [`apps/extension`](./apps/extension) | Manifest V3 Chrome extension, Side Panel UI, snapshots & undo engine | **React 19**, **Vite**, **Tailwind CSS v4**, **Lucide**, Chrome MV3 APIs |
-| [`apps/web`](./apps/web) | Product landing page, privacy commitment, and pre-store install guide | **React 19**, **Vite**, **Tailwind CSS v4**, **Lucide** |
+| [`apps/web`](./apps/web) | Product landing page, privacy commitment, and install guide | **React 19**, **Vite**, **Tailwind CSS v4**, **Lucide** |
 | [`apps/video`](./apps/video) | Programmatic 16:9 hero & 9:16 social product videos (source + rendered MP4s) | **Remotion 4**, React, FFmpeg |
 
 Formatting and linting across the monorepo are enforced with **Biome** (`bun run lint`) and verified in GitHub Actions ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml)).
@@ -54,21 +54,17 @@ Formatting and linting across the monorepo are enforced with **Biome** (`bun run
 
 ## Connect to Claude (3 Steps)
 
-1. **Install the Chrome extension** from the [Chrome Web Store](https://chromewebstore.google.com/detail/khegkgkbohpbbpcpgkbhljppmjljchjc) — or build from source locally:
-   ```bash
-   git clone https://github.com/becomeopc/agentmarks.git
-   cd agentmarks
-   bun install
-   bun run build:extension
-   ```
-   (To load a local build, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select `apps/extension/dist`.)
-2. **Open the AgentMarks Side Panel** in Chrome. Wait for the green **Connected** indicator and note your **6-digit pairing code** (valid for 5 minutes, single-use).
+1. **Install from the Chrome Web Store** — Open the [AgentMarks Chrome Web Store listing](https://chromewebstore.google.com/detail/khegkgkbohpbbpcpgkbhljppmjljchjc) and click **Add to Chrome**.
+2. **Pin & open the AgentMarks Side Panel** in Chrome. Pin the extension to your toolbar, click it to open the Side Panel, wait for the green **Connected** indicator, and note your **6-digit pairing code** (valid for 5 minutes, single-use).
 3. **Add a Custom Connector in Claude** with URL:
    ```
    https://becomeopc.com/agentmarks/mcp
    ```
    Claude opens `https://becomeopc.com/agentmarks/oauth/authorize`. Enter your 6-digit code, verify permissions, and click **Allow**.
-4. **Verify in Claude:** Ask *"Check my bookmarks_status and tell me how many bookmarks I have."*
+
+Then verify in Claude by asking *"Check my bookmarks_status and tell me how many bookmarks I have."*
+
+> **For developers (optional):** To build from source instead, run `bun install && bun run build:extension` and load `apps/extension/dist` via `chrome://extensions` (**Developer mode** → **Load unpacked**).
 
 ---
 
@@ -103,7 +99,7 @@ There is **no direct delete tool** — deletions only exist as operations inside
 
 - [Bun](https://bun.sh) 1.2+
 - [Cloudflare `cf` CLI](https://developers.cloudflare.com/) (for local Worker dev & deployment)
-- Chrome (for loading the unpacked MV3 extension)
+- Chrome (for testing local extension builds)
 - FFmpeg (optional, only for re-rendering Remotion MP4 videos)
 
 ### Common Commands
@@ -149,10 +145,9 @@ cd apps/relay && cf deploy
 
 ## Known Limitations & Roadmap
 
-- **Chrome Web Store review in progress:** Submitted as `khegkgkbohpbbpcpgkbhljppmjljchjc`; until Google completes review, you can install locally via Developer Mode (`Load unpacked` → `apps/extension/dist`).
 - **Browser must be open:** Because bookmarks live locally in Chrome and are never cached in the cloud, Chrome must be open with AgentMarks enabled when your AI agent calls bookmark tools.
 - **Claude first:** MVP prioritizes Claude Custom Connectors (and MCP clients supporting OAuth 2.1 + DCR + Streamable HTTP such as Cursor/Codex). ChatGPT custom MCP write policies remain under observation.
-- **Planned next steps:** Edge Add-ons listing, multi-profile management, optional local-only direct MCP bridge for offline use, and dead-link hygiene checks.
+- **Planned next steps:** Multi-profile management, optional local-only direct MCP bridge for offline use, and dead-link hygiene checks.
 
 ---
 

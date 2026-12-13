@@ -38,9 +38,9 @@ export const HomePage: React.FC = () => {
               </h1>
 
               <p className="text-[clamp(16px,1.8vw,18.5px)] leading-[1.62] text-ink-secondary max-w-[62ch] mt-5 mb-0">
-                No config files. No accounts. Install the Chrome extension, type a 6-digit code in
-                Claude, and let your agent search, organize, and deduplicate your bookmarks — with
-                preview confirmation and one-click undo.
+                No config files. No accounts. Add AgentMarks from the Chrome Web Store, type a
+                6-digit code in Claude, and let your agent search, organize, and deduplicate your
+                bookmarks — with preview confirmation and one-click undo.
               </p>
 
               <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 mt-7 w-full sm:w-auto">
@@ -50,7 +50,7 @@ export const HomePage: React.FC = () => {
                   rel="noopener noreferrer"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[18px] py-[11px] rounded-[10px] text-[14.5px] font-medium tracking-[-0.01em] bg-ink text-white shadow-[0_2px_8px_rgba(23,22,20,0.14)] hover:bg-[#2c2a26] active:scale-[0.98] transition-[transform,background-color] duration-150 whitespace-nowrap"
                 >
-                  <span>Install for Chrome (Free)</span>
+                  <span>Add to Chrome — Free</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
                 </a>
                 <CopyButton
@@ -80,7 +80,7 @@ export const HomePage: React.FC = () => {
               How it works
             </div>
             <h2 className="font-serif font-normal text-[clamp(28px,7.6vw,38px)] sm:text-[clamp(34px,4.2vw,52px)] leading-[1.06] tracking-[-0.02em] m-0 text-ink">
-              Connected in under two minutes.
+              Connected in under a minute.
             </h2>
             <p className="text-[16.5px] leading-[1.62] text-ink-secondary mt-3.5 mb-0 max-w-[60ch]">
               No JSON config files, no local Node servers to babysit, and no AgentMarks account to
@@ -90,13 +90,23 @@ export const HomePage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 mt-11 border-y border-ink/9 divide-y lg:divide-y-0 lg:divide-x divide-ink/9">
               <article className="px-4 py-6 sm:px-7 sm:py-8 flex flex-col gap-[18px] min-w-0">
                 <span className="font-mono text-xs font-semibold text-ribbon tracking-[0.04em]">
-                  01 · INSTALL THE EXTENSION
+                  01 · ADD TO CHROME
                 </span>
                 <h3 className="text-[19px] font-semibold tracking-[-0.02em] m-0 text-ink">
-                  Open the Chrome Side Panel
+                  Install and open the Side Panel
                 </h3>
                 <p className="text-[14.5px] leading-[1.6] text-ink-secondary m-0">
-                  Pin AgentMarks in Chrome and open the Side Panel. A fresh 6-digit pairing code (
+                  Click{" "}
+                  <a
+                    href={AGENTMARKS_CHROME_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-ink font-medium underline underline-offset-[3px] hover:text-ribbon transition-colors"
+                  >
+                    Add to Chrome
+                  </a>{" "}
+                  on the Chrome Web Store, pin AgentMarks, and open the Side Panel. A fresh 6-digit
+                  pairing code (
                   <code className="font-mono tabular-nums break-words">482 · 917</code>) appears
                   automatically and expires in five minutes.
                 </p>
@@ -292,8 +302,8 @@ export const HomePage: React.FC = () => {
               Tidy years of bookmarks in a single conversation.
             </h2>
             <p className="text-[16.5px] leading-[1.62] text-ink-secondary mx-auto mt-3.5 mb-0 max-w-[60ch]">
-              Load the Chrome extension in 60 seconds and pair Claude with a 6-digit code. Free,
-              local-first, and open source.
+              Add AgentMarks from the Chrome Web Store in one click and pair Claude with a 6-digit
+              code. Free, local-first, and open source.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 mt-7 w-full sm:w-auto">
               <a
@@ -302,13 +312,13 @@ export const HomePage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[18px] py-[11px] rounded-[10px] text-[14.5px] font-medium tracking-[-0.01em] bg-ink text-white shadow-[0_2px_8px_rgba(23,22,20,0.14)] hover:bg-[#2c2a26] active:scale-[0.98] transition-[transform,background-color] duration-150 whitespace-nowrap"
               >
-                <span>Install for Chrome (Free)</span>
+                <span>Add to Chrome — Free</span>
                 <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
               </a>
               <a
                 href="https://github.com/becomeopc/agentmarks"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-[18px] py-[11px] rounded-[10px] text-[14.5px] font-medium tracking-[-0.01em] bg-surface text-ink border border-ink/16 hover:border-ink/30 hover:bg-[#fcfbf9] active:scale-[0.98] transition-[transform,background-color,border-color] duration-150 whitespace-nowrap"
               >
                 <span>Inspect source on GitHub</span>

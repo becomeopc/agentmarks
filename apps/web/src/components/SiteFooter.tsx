@@ -1,3 +1,4 @@
+import { AGENTMARKS_CHROME_STORE_URL } from "@agentmarks/protocol";
 import { ExternalLink } from "lucide-react";
 import type React from "react";
 import { BrandMark } from "./BrandMark";
@@ -14,7 +15,7 @@ export const SiteFooter: React.FC = () => {
             <a
               href="https://becomeopc.com"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="underline underline-offset-[3px] hover:text-ink transition-colors"
             >
               A BecomeOPC product
@@ -25,6 +26,15 @@ export const SiteFooter: React.FC = () => {
         <nav className="flex items-center gap-x-5 gap-y-2 flex-wrap" aria-label="Footer">
           <a href="/agentmarks/" className="hover:text-ink hover:underline underline-offset-4">
             Overview
+          </a>
+          <a
+            href={AGENTMARKS_CHROME_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 hover:text-ink hover:underline underline-offset-4"
+          >
+            <span>Chrome Web Store</span>
+            <ExternalLink className="w-3 h-3 opacity-70" aria-hidden="true" />
           </a>
           <a
             href="/agentmarks/install/"
@@ -41,7 +51,7 @@ export const SiteFooter: React.FC = () => {
           <a
             href="https://github.com/becomeopc/agentmarks"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1 hover:text-ink hover:underline underline-offset-4"
           >
             <span>GitHub</span>
